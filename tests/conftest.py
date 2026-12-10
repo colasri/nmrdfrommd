@@ -9,6 +9,20 @@ from synthetic import DEFAULT_BOX, build_universe
 TWOMOL_DIR = Path(__file__).parent / "datafiles" / "twomolecules"
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--update-snapshots",
+        action="store_true",
+        help="Rewrite the reference results of test_snapshot.py from the "
+        "current code, instead of comparing with them.",
+    )
+
+
+@pytest.fixture
+def update_snapshots(request):
+    return request.config.getoption("--update-snapshots")
+
+
 @pytest.fixture
 def universe_small():
     coords = np.array(
