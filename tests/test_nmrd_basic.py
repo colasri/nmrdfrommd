@@ -44,7 +44,7 @@ def test_nmr_initialization(twomol_universe):
     assert nmr.type_analysis == "full"
     assert nmr.number_i == 1
     assert nmr.isotropic is True
-    assert np.isclose(nmr.frame_interval, 0.02)
+    assert nmr.frame_interval == pytest.approx(0.02)
     assert np.isclose(nmr.hydrogen_per_atom, 1.0)
     assert np.isclose(nmr.spin, 0.5)
     assert nmr.pbc is True

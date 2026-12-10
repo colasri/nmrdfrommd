@@ -42,3 +42,7 @@ target-version = "py312"
 
 [tool.ty.environment]
 python-version = "3.12"
+
+[tool.ty.analysis]
+# Optional GPU backend, imported only when use_gpu=True.
+allowed-unresolved-imports = ["cupy"]

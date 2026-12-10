@@ -25,6 +25,7 @@ def test_welford_matches_numpy_mean_and_variance():
     mean, M2 = None, None
     for count, sample in enumerate(samples, start=1):
         mean, M2 = NMRD._welford_update(mean, M2, sample, count)
+    assert mean is not None and M2 is not None
 
     expected_mean = np.mean(samples, axis=0)
     expected_var = np.var(

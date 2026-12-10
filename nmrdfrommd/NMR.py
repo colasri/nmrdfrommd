@@ -63,6 +63,21 @@ class NMRD:
         To turn off/on the periodic boundary condition treatment.
     """
 
+    # Attributes set during the analysis (declared here for type checkers).
+    index_i: np.ndarray
+    group_i: mda.AtomGroup
+    group_j: mda.AtomGroup
+    resids_i: np.ndarray
+    alpha_m: tuple[float, ...]
+    K: float
+    GAMMA: float
+    timestep: float
+    data: np.ndarray
+    position_i: np.ndarray
+    position_j: np.ndarray
+    box: np.ndarray
+    _n_samples: int
+
     def __init__(
         self,
         u: mda.Universe,
@@ -95,21 +110,6 @@ class NMRD:
         self.num_log_points = num_log_points
         self.seed = seed
         self._rng = np.random.default_rng(seed)
-
-        # placeholder attributes set during analysis
-        self.index_i = None
-        self.group_i = None
-        self.group_j = None
-        self.resids_i = None
-        self.alpha_m = None
-        self.K = None
-        self.GAMMA = None
-        self.timestep = None
-        self.data = None
-        self.position_i = None
-        self.position_j = None
-        self.box = None
-        self._n_samples = None
 
         # For storing results
         self.results = {}
@@ -234,7 +234,8 @@ class NMRD:
 
     def _select_atoms_group_i(self, i_idx):
         """Select atoms of group i for calculation."""
-        self.group_i = self.u.atoms[[i_idx]]
+        # MDAnalysis declares Universe.atoms as possibly None; it is set here.
+        self.group_i = self.u.atoms[[i_idx]]  # ty: ignore[not-subscriptable]
         self.resids_i = self.group_i.resids
 
     def _select_atoms_group_j(self, i_idx):
