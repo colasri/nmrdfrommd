@@ -25,7 +25,8 @@ Repository = "https://github.com/NMRDfromMD/nmrdfrommd"
 
 [dependency-groups]
 test = ["pytest", "pytest-cov"]
-lint = ["ruff", "ty"]
+# Pinned: new releases can add rules, and the lint job is blocking.
+lint = ["ruff==0.17.4", "ty==0.0.100"]
 
 [tool.setuptools]
 packages = ["nmrdfrommd"]
@@ -39,6 +40,10 @@ source = ["nmrdfrommd"]
 
 [tool.ruff]
 target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# Renaming the module would change the public import path.
+"nmrdfrommd/NMR.py" = ["N999"]
 
 [tool.ty.environment]
 python-version = "3.12"

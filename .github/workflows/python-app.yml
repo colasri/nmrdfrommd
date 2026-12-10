@@ -45,10 +45,8 @@ jobs:
         if-no-files-found: warn
 
   lint:
-    name: Lint and type check (non-blocking)
+    name: Lint and type check
     runs-on: ubuntu-latest
-    # Findings are reported but do not fail the workflow yet.
-    continue-on-error: true
 
     steps:
     - uses: actions/checkout@v4

@@ -39,13 +39,16 @@ import the copy in `site-packages` and coverage of `nmrdfrommd/` reads 0%.
 ## Linting and type checking
 
 ```bash
-ruff check .
-ruff format --check .
+pip install -e . --group lint
+ruff check .          # add --fix to apply the automatic fixes
+ruff format .         # reformat the code
 ty check
 ```
 
-These checks run in CI on every push and pull request, but are not
-blocking yet: findings are reported without failing the workflow.
+These checks run in CI on every push and pull request, and a finding
+fails the workflow. The versions of ruff and ty are pinned in
+`pyproject.toml`, because new releases can add rules; update them on
+purpose, and fix any new findings in the same change.
 
 ## Continuous integration
 
@@ -54,7 +57,7 @@ The GitHub Actions workflow (`.github/workflows/python-app.yml`) runs:
 - the test suite on Python 3.12 and on the newest stable Python, and
   uploads the coverage reports (`coverage.xml` and `htmlcov/`) as
   workflow artifacts named `coverage-py<version>`;
-- ruff and ty, as a non-blocking job.
+- ruff and ty.
 
 ## Publish new pip version (1)
 
