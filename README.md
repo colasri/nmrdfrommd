@@ -35,7 +35,7 @@ are assumed orthorhombic.
 NMRDfromMD requires Python 3.12 or later. Install it from GitHub with:
 
 ```bash
-pip install git+https://github.com/NMRDfromMD/nmrdfrommd.git
+pip install git+https://github.com/colasri/nmrdfrommd.git
 ```
 
 or, from a clone of this repository:
@@ -79,7 +79,7 @@ If you use NMRDfromMD in published work, please cite this repository,
 
 ## Contributing
 
-See the [developer guide](https://github.com/NMRDfromMD/nmrdfrommd/blob/main/developers/README.md).
+See the [developer guide](https://github.com/colasri/nmrdfrommd/blob/main/developers/README.md).
 
 ## License
 
