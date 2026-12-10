@@ -7,6 +7,9 @@ and suggestions, not as verdicts. I checked each statement against the
 code. Where I ran a small experiment, the result is given. Where a point
 is still a guess, it says so.
 
+Points resolved since then are listed in the last section, with the
+date and the branch of the fix.
+
 Each point says how confident I am that it is correct:
 
 - **high**: checked with a test or a direct reading of the code.
@@ -32,9 +35,8 @@ Each point says how confident I am that it is correct:
 
 ## 1. Physics and numerical points to check
 
-Points 1.1 to 1.8 each have a small test showing the behaviour, on the
-`points-to-check` branch. Points 1.1 to 1.4 are in
-`tests/test_points_to_check.py`. Points 1.5 to 1.8 are less certain, or
+Points 1.1 to 1.8 each have a small test showing the behaviour. Points
+1.1 to 1.4 are in `tests/test_points_to_check.py`. Points 1.5 to 1.8 are less certain, or
 depend on modelling choices, and are in `tests/test_open_questions.py`.
 The tests are marked `xfail`, so they do not break the suite.
 
@@ -175,8 +177,6 @@ This is probably the main practical limitation for large systems.
   filled. `EMPTY_J_GROUP` ("Empty atom groups j...") could suggest what to
   change, for example the `type_analysis` value or the neighbour
   selection.
-- **Test functions in the library:** three `test_*` functions sit at the
-  end of `nmrdfrommd/fourier.py`. They would fit better in `tests/`.
 - **Docstrings that could be updated:**
   - The `NMRD` docstring does not describe `spin`, `num_log_points` or
     `seed`.
@@ -194,66 +194,27 @@ This is probably the main practical limitation for large systems.
 
 ## 4. Tests
 
-- **Two physics validation tests may not test what their names say:**
-  - `test_rigid_dipole_analytical_limit` uses the moving two-molecule
-    trajectory, not a rigid dipole. It compares R1 and R2 at f = 0, where
-    R1 = R2 holds for any J.
-  - `test_extreme_narrowing_R1_equals_R2` compares frequencies below
-    1e3 MHz. With the test trajectory (dt = 1 fs, 10 frames), the only
-    such frequency is f = 0, so it checks the same identity.
+- **`test_extreme_narrowing_R1_equals_R2` may not test what its name
+  says.** It compares frequencies below 1e3 MHz. With the test trajectory
+  (dt = 1 fs, 10 frames), the only such frequency is f = 0, where
+  R1 = R2 holds for any J.
 
   A synthetic `MemoryReader` trajectory with a known correlation function
-  would allow a real comparison with analytical results. The simplest
-  case is a frozen dipole; another is an exponential correlation compared
-  against the BPP expressions.
-- **`tests/test_correlation.py` defines three test names twice**
-  (`test_autocorrelation_of_constant_signal`,
-  `test_autocorrelation_at_zero_lag`, `test_autocorrelation_of_sine_wave`).
-  Python keeps only the second definition, so the
-  `use_wiener_khinchin=True` variants never run. Renaming them, or using
-  `pytest.mark.parametrize`, would fix this. A linter would flag it
-  (ruff rule F811).
-- `conftest.py` uses relative paths (`datafiles/...`), so the tests only
-  pass when run from inside `tests/`, which is what CI does. Resolving
-  paths from `__file__` would let `pytest` work from the repository root.
-- `type_analysis="inter_molecular"` and `"intra_molecular"` are tested in
-  `select_neighbor_indices`, but not through a full `NMRD` run. The
-  `dim=3` branch of `compute_correlation_time` is not tested.
+  would allow a real comparison with analytical results, for example an
+  exponential correlation compared against the BPP expressions.
+- `type_analysis="inter_molecular"` is tested in `select_neighbor_indices`,
+  but not through a full `NMRD` run.
 
 ## 5. Packaging, CI and docs
-
-Most of these points are addressed on the `points-to-check` branch,
-except publishing and versioning, which were left for later on purpose.
 
 - **The PyPI publish job does not seem able to run.** The workflow
   triggers only on pushes and pull requests to `main`, so
   `startsWith(github.ref, 'refs/tags/v')` is never true. Also,
   `environment: pypi` is passed under `with:`. `pypa/gh-action-pypi-publish`
   has no such input, so the environment is probably meant to be a
-  job-level `environment:` key.
-- **Two sources of metadata.** `setup.py` and `pyproject.toml` both
-  describe the package, with different descriptions, readmes, URLs and
-  author fields. Because `pyproject.toml` has a `[project]` table,
-  setuptools ignores the overlapping fields of `setup.py`, with warnings.
-  This includes `install_requires`, so pytest and coverage are, in fact,
-  not installed with the package. Keeping only `pyproject.toml` would
-  remove the ambiguity. Test tools could go in a dependency group, and
-  `requirements.txt` would no longer be needed.
-- **Minimum versions.** The code uses `scipy.special.sph_harm_y` (SciPy ≥
-  1.15) and `np.trapezoid` (NumPy ≥ 2.0), but the dependencies are
-  unpinned. `requires-python = ">=3.12.3"` is very specific. `>=3.12`
-  seems sufficient, and an older minimum might also work, though I have
-  not checked.
-- **CI** uses `actions/checkout@v2` and `actions/setup-python@v2`, which
-  run on a deprecated Node version, and tests a single Python version.
-- `.gitignore` has `**/.*npz`, which only matches hidden files. `*.npz`
-  may have been intended.
-- **README:** a short usage example, a link to the documentation, and
-  citation information would help new users.
-- **`developers/README.md`** describes a manual `setup.py sdist` and
-  `twine` release, which differs from the CI publish job. It also mentions
-  `docs/source/conf.py`, `CITATION.cff` and `CHANGELOG`, which are not in
-  this repository; they may live elsewhere.
+  job-level `environment:` key. The job also still uses
+  `actions/checkout@v2` and `actions/setup-python@v2`, which run on a
+  deprecated Node version.
 
 ## Possible order of work
 
@@ -263,3 +224,69 @@ except publishing and versioning, which were left for later on purpose.
    regressions.
 3. Read the trajectory once instead of once per target atom.
 4. Finish the packaging and CI work (publishing and versioning).
+
+## Resolved points
+
+The fixes are listed by branch, with the date the branch was merged
+into `main` (or committed, if not merged yet).
+
+### 2026-11-11, branch `cleanup-packaging-tests-ci`
+
+- **Two sources of metadata** (section 5). `setup.py` and
+  `pyproject.toml` both described the package, with different
+  descriptions, readmes, URLs and author fields, and setuptools ignored
+  the overlapping fields of `setup.py`. `setup.py` and `requirements.txt`
+  are removed; `pyproject.toml` is the single source, with the test and
+  lint tools in dependency groups.
+- **Minimum versions** (section 5). The code uses
+  `scipy.special.sph_harm_y` (SciPy ≥ 1.15) and `np.trapezoid`
+  (NumPy ≥ 2.0), but the dependencies were unpinned, and
+  `requires-python = ">=3.12.3"` was very specific. The dependencies now
+  require `numpy>=2` and `scipy>=1.15`, and Python `>=3.12`.
+- **CI** (section 5) used `actions/checkout@v2` and
+  `actions/setup-python@v2`, and tested a single Python version. The test
+  job now uses current actions and tests Python 3.12 and the newest
+  release, uploads coverage reports, and a lint job runs ruff and ty.
+  (The publish job is unchanged; see section 5.)
+- **`.gitignore`** (section 5) had `**/.*npz`, which only matches hidden
+  files. It is now `*.npz`.
+- **Test functions in the library** (section 3). Three `test_*` functions
+  sat at the end of `nmrdfrommd/fourier.py`. They are moved to
+  `tests/test_fourier_transform.py`.
+- **Relative paths in `conftest.py`** (section 4). The tests only passed
+  when run from inside `tests/`. Paths are now resolved from `__file__`,
+  so `pytest` works from the repository root.
+- **`test_rigid_dipole_analytical_limit`** (section 4) used the moving
+  two-molecule trajectory, not a rigid dipole, and compared R1 and R2 at
+  f = 0, where R1 = R2 holds for any J. It is renamed
+  `test_R1_equals_R2_at_zero_frequency`, and a real frozen-dipole test,
+  built from a synthetic `MemoryReader` trajectory, is added.
+
+### 2026-12-10, branch `points-to-check`
+
+- **The `dim=3` branch of `compute_correlation_time` was not tested**
+  (section 4). It is now tested in `tests/test_points_to_check.py`, as an
+  expected failure (see point 1.3).
+
+### 2026-12-10, branch `fix-lint`
+
+- **`tests/test_correlation.py` defined three test names twice**
+  (section 4), so the `use_wiener_khinchin=True` variants never ran. The
+  tests are now parametrized over both implementations. A fourth
+  duplicate, `test_distance` in `tests/test_twomolecules.py`, is renamed
+  `test_spherical_coordinates`. ruff and ty are now blocking in CI, which
+  prevents this from happening again.
+
+### 2026-12-10, branch `packaging-ci-docs`
+
+- **Minimum version of MDAnalysis** (section 5). MDAnalysis 2.7 and older
+  require `numpy<2`. The dependency is now `MDAnalysis>=2.8`, and a CI job
+  tests the oldest allowed versions of numpy, scipy and MDAnalysis.
+- **README** (section 5) lacked a usage example, a link to the
+  documentation, and citation information. All three are added; there is
+  no paper to cite yet, so the README asks users to cite the repository.
+- **`developers/README.md`** (section 5) described a manual
+  `setup.py sdist` and `twine` release, and mentioned
+  `docs/source/conf.py`, `CITATION.cff` and `CHANGELOG`, which are not in
+  this repository. It now describes the CI jobs and a tag-based release,
+  and notes that the publish job does not run yet.
