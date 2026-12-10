@@ -17,7 +17,7 @@ intended, the test should simply be removed.
 
 To see what each test observes, run:
 
-    pytest tests/test_open_questions.py --runxfail
+    uv run pytest tests/test_open_questions.py --runxfail
 """
 
 import numpy as np

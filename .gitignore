@@ -12,3 +12,5 @@ htmlcov/
 # Reference results of tests/test_snapshot.py are tracked.
 !tests/snapshots/*.npz
 benchmarks/.cache/
+# Local virtual environment created by uv (uv.lock is tracked).
+.venv/

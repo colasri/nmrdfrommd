@@ -32,17 +32,21 @@ are assumed orthorhombic.
 
 ## Installation
 
-NMRDfromMD requires Python 3.12 or later. Install it from GitHub with:
+NMRDfromMD requires Python 3.12 or later. We recommend
+[uv](https://docs.astral.sh/uv/) to install it. In a uv project, add it
+with:
 
 ```bash
-pip install git+https://github.com/colasri/nmrdfrommd.git
+uv add git+https://github.com/colasri/nmrdfrommd.git
 ```
 
-or, from a clone of this repository:
+or install it in the current virtual environment with:
 
 ```bash
-pip install .
+uv pip install git+https://github.com/colasri/nmrdfrommd.git
 ```
+
+To work on the code itself, see the developer guide below.
 
 ## Usage
 

@@ -13,7 +13,7 @@ to be intended, the test should simply be removed.
 
 To see what each test observes, run:
 
-    pytest tests/test_points_to_check.py --runxfail
+    uv run pytest tests/test_points_to_check.py --runxfail
 """
 
 import numpy as np

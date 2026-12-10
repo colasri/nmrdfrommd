@@ -8,10 +8,10 @@ real analysis; the "in memory" case shows the cost without file reading.
 
 Usage, from the repository root:
 
-    python benchmarks/bench.py                         # about a minute
-    python benchmarks/bench.py --output before.json    # save the results
-    python benchmarks/bench.py --compare before.json   # show the speed-up
-    python benchmarks/bench.py --quick                 # tiny smoke test
+    uv run python benchmarks/bench.py                         # about a minute
+    uv run python benchmarks/bench.py --output before.json    # save the results
+    uv run python benchmarks/bench.py --compare before.json   # show the speed-up
+    uv run python benchmarks/bench.py --quick                 # tiny smoke test
 """
 
 import argparse
@@ -22,6 +22,7 @@ import statistics
 import sys
 import time
 import tracemalloc
+import warnings
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
@@ -77,7 +78,9 @@ def trajectory_files(n_per_side, n_frames):
     if not trajectory.exists():
         CACHE_DIR.mkdir(exist_ok=True)
         u = water_box_universe(n_per_side, n_frames, seed=0, dt=TIMESTEP_PS)
-        u.atoms.write(topology)
+        with warnings.catch_warnings():  # attributes a PDB file has, we don't
+            warnings.simplefilter("ignore", UserWarning)
+            u.atoms.write(topology)
         with mda.Writer(str(trajectory), u.atoms.n_atoms) as writer:
             for _ in u.trajectory:
                 writer.write(u.atoms)

@@ -13,7 +13,7 @@ everything computed after it.
 When a change is meant to modify the results (for example a physics
 fix), regenerate the files on purpose, and review the change:
 
-    pytest tests/test_snapshot.py --update-snapshots
+    uv run pytest tests/test_snapshot.py --update-snapshots
 """
 
 from pathlib import Path

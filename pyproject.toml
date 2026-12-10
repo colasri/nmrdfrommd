@@ -24,9 +24,15 @@ Homepage = "https://nmrdfrommd.github.io/"
 Repository = "https://github.com/NMRDfromMD/nmrdfrommd"
 
 [dependency-groups]
-test = ["pytest", "pytest-cov"]
+# Lower bounds are needed for the CI job that installs the oldest allowed
+# versions (uv sync --resolution lowest-direct).
+test = ["pytest>=8", "pytest-cov>=5"]
 # Pinned: new releases can add rules, and the lint job is blocking.
 lint = ["ruff==0.17.4", "ty==0.0.100"]
+
+[tool.uv]
+# `uv sync` installs everything needed for development.
+default-groups = ["test", "lint"]
 
 [tool.setuptools]
 packages = ["nmrdfrommd"]
