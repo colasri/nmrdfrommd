@@ -56,10 +56,11 @@ jobs:
         python-version: "3.12"
         cache: pip
         cache-dependency-path: pyproject.toml
-    - name: Install package and lint dependencies
+    - name: Install package, lint and test dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -e . --group lint
+        # ty checks the tests too, so it needs pytest installed.
+        pip install -e . --group lint --group test
     - name: ruff check
       if: always()
       run: ruff check --output-format=github .

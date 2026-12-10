@@ -39,7 +39,7 @@ import the copy in `site-packages` and coverage of `nmrdfrommd/` reads 0%.
 ## Linting and type checking
 
 ```bash
-pip install -e . --group lint
+pip install -e . --group lint --group test  # ty also checks the tests
 ruff check .          # add --fix to apply the automatic fixes
 ruff format .         # reformat the code
 ty check
