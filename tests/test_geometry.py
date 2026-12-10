@@ -59,13 +59,15 @@ def test_cartesian_to_spherical_batch():
     r, theta, phi = cartesian_to_spherical(rij)
 
     assert r.shape == (2,)
+    assert theta.shape == (2,)
+    assert phi.shape == (2,)
 
 
 def test_cartesian_to_spherical_zero():
     """Handle zero vector without crashing and return zero radius."""
     rij = np.array([0.0, 0.0, 0.0])
 
-    r, theta, phi = cartesian_to_spherical(rij)
+    r, _, _ = cartesian_to_spherical(rij)
 
     assert np.isclose(r, 0.0)
 

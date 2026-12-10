@@ -67,16 +67,16 @@ class NMRD:
         self,
         u: mda.Universe,
         atom_group: mda.AtomGroup,
-        neighbor_group: mda.AtomGroup = None,
+        neighbor_group: mda.AtomGroup | None = None,
         type_analysis: str = "full",
         number_i: int = 0,
         isotropic: bool = True,
-        frame_interval: float = None,
+        frame_interval: float | None = None,
         hydrogen_per_atom: float = 1.0,
         spin: float = 1 / 2,
         pbc: bool = True,
         num_log_points: int = 100,
-        seed: int = None,
+        seed: int | None = None,
     ):
         """Initialize class and store parameters."""
         self.u = u
