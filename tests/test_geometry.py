@@ -1,11 +1,8 @@
-from scipy import constants as cst
 import numpy as np
-import pytest
 
 from nmrdfrommd.geometry import (
-    compute_rij,
     cartesian_to_spherical,
-    spherical_harmonic_kernel,
+    compute_rij,
 )
 
 

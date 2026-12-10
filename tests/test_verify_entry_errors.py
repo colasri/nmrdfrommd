@@ -1,8 +1,6 @@
 """Tests NMRD input validation, including analysis type and atom-group checks."""
 
 import pytest
-import MDAnalysis as mda
-import numpy as np
 
 from nmrdfrommd import NMRD
 

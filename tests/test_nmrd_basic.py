@@ -8,9 +8,9 @@
 # Released under the GNU Public Licence, v3 or any higher version
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import pytest
 import MDAnalysis as mda
 import numpy as np
+import pytest
 
 from nmrdfrommd import NMRD
 

@@ -9,11 +9,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import numpy as np
-from scipy import constants as cst
 from scipy.interpolate import interp1d
 
-from .utilities import find_nearest
 from .units import ANGSTROM_TO_M
+from .utilities import find_nearest
 
 
 def compute_relaxation_rates(f, J, K, isotropic):

@@ -9,7 +9,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import numpy as np
-from .units import PS_TO_S, HZ_TO_MHZ
+
+from .units import HZ_TO_MHZ, PS_TO_S
 
 
 def fourier_transform(

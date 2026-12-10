@@ -4,7 +4,6 @@ File: tests/test_welford.py
 """
 
 import numpy as np
-import pytest
 
 from nmrdfrommd import NMRD
 

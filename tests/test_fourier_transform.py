@@ -1,4 +1,5 @@
 import numpy as np
+
 from nmrdfrommd.fourier import compute_spectral_density, fourier_transform
 
 

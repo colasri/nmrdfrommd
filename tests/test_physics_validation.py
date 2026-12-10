@@ -7,6 +7,7 @@ limits of NMR relaxation theory.
 """
 
 import numpy as np
+
 from nmrdfrommd import NMRD
 
 

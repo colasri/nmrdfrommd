@@ -8,9 +8,10 @@
 # Released under the GNU Public Licence, v3 or any higher version
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import numpy as np
-import MDAnalysis as mda
 import logging
+
+import MDAnalysis as mda
+import numpy as np
 
 # Set up basic configuration
 logging.basicConfig(
@@ -21,14 +22,14 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 logging.getLogger("MDAnalysis").setLevel(logging.WARNING)  # Suppress MDAnalysis logs
 
+from .constants import ALPHA_M, dipolar_prefactor, get_gyromagnetic_ratio
 from .correlation import autocorrelation_function, normalize_correlation
+from .errors import INVALID_TYPE_ANALYSIS, NON_ORTHOGONAL_BOX
 from .fourier import compute_spectral_density
-from .geometry import compute_rij, cartesian_to_spherical, spherical_harmonic_kernel
-from .constants import get_gyromagnetic_ratio, ALPHA_M, dipolar_prefactor
-from .utilities import log_bin_arrays
-from .selection import select_neighbor_indices
+from .geometry import cartesian_to_spherical, compute_rij, spherical_harmonic_kernel
 from .relaxation import compute_relaxation_rates, compute_relaxation_times
-from .errors import NON_ORTHOGONAL_BOX, INVALID_TYPE_ANALYSIS
+from .selection import select_neighbor_indices
+from .utilities import log_bin_arrays
 
 
 class NMRD:

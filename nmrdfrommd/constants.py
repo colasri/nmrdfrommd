@@ -11,7 +11,6 @@
 import numpy as np
 from scipy import constants as cst
 
-
 ALPHA_M = (
     np.sqrt(16 * np.pi / 5),
     np.sqrt(8 * np.pi / 15),

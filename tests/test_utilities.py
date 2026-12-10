@@ -1,4 +1,3 @@
-from scipy import constants as cst
 import numpy as np
 import pytest
 
