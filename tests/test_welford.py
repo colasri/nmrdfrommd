@@ -2,6 +2,7 @@
 
 File: tests/test_welford.py
 """
+
 import numpy as np
 import pytest
 
@@ -16,6 +17,7 @@ def test_welford_first_update_initializes_mean():
     np.testing.assert_allclose(mean, new_value)
     np.testing.assert_allclose(M2, np.zeros_like(new_value))
 
+
 def test_welford_matches_numpy_mean_and_variance():
     """Running Welford updates over N samples should match numpy's batch mean/var."""
     rng = np.random.default_rng(0)
@@ -26,11 +28,14 @@ def test_welford_matches_numpy_mean_and_variance():
         mean, M2 = NMRD._welford_update(mean, M2, sample, count)
 
     expected_mean = np.mean(samples, axis=0)
-    expected_var = np.var(samples, axis=0, ddof=1)  # unbiased, matches n>1 case downstream
+    expected_var = np.var(
+        samples, axis=0, ddof=1
+    )  # unbiased, matches n>1 case downstream
     welford_var = M2 / (len(samples) - 1)
 
     np.testing.assert_allclose(mean, expected_mean, rtol=1e-10)
     np.testing.assert_allclose(welford_var, expected_var, rtol=1e-10)
+
 
 def test_welford_single_sample_gives_zero_variance():
     """With a single sample, M2 must be exactly zero (no spread yet)."""
@@ -39,6 +44,7 @@ def test_welford_single_sample_gives_zero_variance():
 
     assert np.all(M2 == 0.0)
     np.testing.assert_allclose(mean, new_value)
+
 
 def test_welford_is_order_independent_in_final_mean():
     """Final mean should not depend on the order samples are fed in."""
@@ -58,6 +64,7 @@ def test_welford_is_order_independent_in_final_mean():
     mean_b = run(order_b)
 
     np.testing.assert_allclose(mean_a, mean_b, rtol=1e-10)
+
 
 def test_welford_returns_float64_regardless_of_input_dtype():
     """Ensures accumulation happens in float64 even if fed float32 samples."""

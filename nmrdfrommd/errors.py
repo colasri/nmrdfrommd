@@ -12,6 +12,4 @@ INVALID_TYPE_ANALYSIS = (
     "Must be one of: inter_molecular, intra_molecular, full."
 )
 
-EMPTY_J_GROUP = (
-    "Empty atom groups j..."
-)
+EMPTY_J_GROUP = "Empty atom groups j..."

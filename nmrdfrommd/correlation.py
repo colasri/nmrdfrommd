@@ -13,9 +13,8 @@ from scipy import constants as cst
 
 
 def autocorrelation_function(
-        data: np.ndarray,
-        use_wiener_khinchin: bool = False,
-        use_gpu: bool = False) -> np.ndarray:
+    data: np.ndarray, use_wiener_khinchin: bool = False, use_gpu: bool = False
+) -> np.ndarray:
     """
     Calculate the autocorrelation of a 1D signal using FFT.
 
@@ -76,6 +75,7 @@ def autocorrelation_function(
 
     return autocorr / normalization
 
+
 def compute_correlation_time(J, gij, dim, integral=False, t=None, oneDarray=False):
     """
     Compute the correlation time τ = 0.5 * J(0) / G(0) or from integral.
@@ -117,13 +117,16 @@ def compute_correlation_time(J, gij, dim, integral=False, t=None, oneDarray=Fals
         for m in range(dim):
             if integral:
                 if t is None:
-                    raise ValueError("Time vector `t` must be provided when integral=True.")
+                    raise ValueError(
+                        "Time vector `t` must be provided when integral=True."
+                    )
                 tau_m = np.trapezoid(gij[m], t) / gij[m, 0]
             else:
                 tau_m = 0.5 * J[m][0] / gij[0][m]
             tau.append(tau_m / cst.pico)
 
         return np.array(tau)
+
 
 def normalize_correlation(gij, n_pairs, hydrogen_per_atom=1.0):
     """Normalize correlation function by number of spin pairs.

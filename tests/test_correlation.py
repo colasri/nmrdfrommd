@@ -14,6 +14,7 @@ def reference_autocorrelation(data):
 
     return ac
 
+
 def test_autocorrelation_matches_reference():
     """FFT autocorrelation matches the direct implementation."""
     rng = np.random.default_rng(12345)
@@ -32,6 +33,7 @@ def test_autocorrelation_matches_reference():
         rtol=1e-12,
         atol=1e-12,
     )
+
 
 def test_wiener_khinchin_matches_legacy():
     """Wiener-Khinchin and legacy implementations give identical results."""
@@ -55,6 +57,7 @@ def test_wiener_khinchin_matches_legacy():
         atol=1e-12,
     )
 
+
 def test_autocorrelation_of_constant_signal():
     """Constant signal has constant autocorrelation."""
     data = np.ones(100)
@@ -62,6 +65,7 @@ def test_autocorrelation_of_constant_signal():
     ac = autocorrelation_function(data, use_wiener_khinchin=True)
 
     np.testing.assert_allclose(ac, 1.0)
+
 
 def test_autocorrelation_at_zero_lag():
     """Zero-lag autocorrelation equals the mean square value."""
@@ -71,6 +75,7 @@ def test_autocorrelation_at_zero_lag():
     ac = autocorrelation_function(data, use_wiener_khinchin=True)
 
     assert np.isclose(ac[0], np.mean(data**2))
+
 
 def test_autocorrelation_of_sine_wave():
     """Autocorrelation of a sine wave is periodic."""
@@ -82,6 +87,7 @@ def test_autocorrelation_of_sine_wave():
     assert ac[0] > 0
     assert ac[100] < ac[0]
 
+
 def test_autocorrelation_of_constant_signal():
     """Constant signal has constant autocorrelation."""
     data = np.ones(100)
@@ -89,6 +95,7 @@ def test_autocorrelation_of_constant_signal():
     ac = autocorrelation_function(data, use_wiener_khinchin=False)
 
     np.testing.assert_allclose(ac, 1.0)
+
 
 def test_autocorrelation_at_zero_lag():
     """Zero-lag autocorrelation equals the mean square value."""
@@ -99,6 +106,7 @@ def test_autocorrelation_at_zero_lag():
 
     assert np.isclose(ac[0], np.mean(data**2))
 
+
 def test_autocorrelation_of_sine_wave():
     """Autocorrelation of a sine wave is periodic."""
     t = np.linspace(0, 10 * np.pi, 1000)
@@ -108,6 +116,7 @@ def test_autocorrelation_of_sine_wave():
 
     assert ac[0] > 0
     assert ac[100] < ac[0]
+
 
 def test_calculate_tau_oneD_analytic():
     """One-dimensional analytic τ = 0.5 * J(0) / g(0)."""
@@ -119,6 +128,7 @@ def test_calculate_tau_oneD_analytic():
     expected = 0.5 * 2.0 / 1.0 / cst.pico
 
     np.testing.assert_allclose(tau[0], expected)
+
 
 def test_calculate_tau_oneD_integral():
     """Integral definition matches expected area for constant function."""

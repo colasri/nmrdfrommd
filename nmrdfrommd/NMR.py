@@ -8,7 +8,6 @@
 # Released under the GNU Public Licence, v3 or any higher version
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-
 import numpy as np
 import MDAnalysis as mda
 import logging
@@ -17,10 +16,10 @@ import logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
-    datefmt="%H:%M:%S"
+    datefmt="%H:%M:%S",
 )
 logger = logging.getLogger(__name__)
-logging.getLogger("MDAnalysis").setLevel(logging.WARNING) # Suppress MDAnalysis logs
+logging.getLogger("MDAnalysis").setLevel(logging.WARNING)  # Suppress MDAnalysis logs
 
 from .correlation import autocorrelation_function, normalize_correlation
 from .fourier import compute_spectral_density
@@ -51,37 +50,40 @@ class NMRD:
         Number of atom of the target group to consider for the calculation.
         If ``number_i = 0``, all atoms are considered.
     isotropic : bool, default ``True``
-        If isotropic is true, only the spherical harmonic of order 0 is considered, 
+        If isotropic is true, only the spherical harmonic of order 0 is considered,
         which is usually valid for bulk systems. For non-isotropic systems,
         use ``False``.
     frame_interval : float, default ``None``
-        Can be used to specify a different time interface between frames than the 
+        Can be used to specify a different time interface between frames than the
         one detected by MDAnalysis.
     hydrogen_per_atom : float, default 1.0
-        Specify the number of hydrogen per atom, useful for 
+        Specify the number of hydrogen per atom, useful for
         coarse-grained simulations.
     pbc : bool, default True
-        To turn off/on the periodic boundary condition treatment.            
+        To turn off/on the periodic boundary condition treatment.
     """
 
-    def __init__(self, 
-                u: mda.Universe,
-                atom_group: mda.AtomGroup,
-                neighbor_group: mda.AtomGroup = None,
-                type_analysis: str = "full",
-                number_i: int = 0,
-                isotropic: bool = True,
-                frame_interval: float = None,
-                hydrogen_per_atom: float = 1.0,
-                spin: float = 1/2,
-                pbc: bool = True,
-                num_log_points: int = 100,
-                seed: int = None):
-        
+    def __init__(
+        self,
+        u: mda.Universe,
+        atom_group: mda.AtomGroup,
+        neighbor_group: mda.AtomGroup = None,
+        type_analysis: str = "full",
+        number_i: int = 0,
+        isotropic: bool = True,
+        frame_interval: float = None,
+        hydrogen_per_atom: float = 1.0,
+        spin: float = 1 / 2,
+        pbc: bool = True,
+        num_log_points: int = 100,
+        seed: int = None,
+    ):
         """Initialize class and store parameters."""
         self.u = u
         self.atom_group = atom_group
-        self.neighbor_group = atom_group if neighbor_group is None else neighbor_group # default: self-interaction case
+        self.neighbor_group = (
+            atom_group if neighbor_group is None else neighbor_group
+        )  # default: self-interaction case
         self.type_analysis = type_analysis
         self.number_i = number_i
         self.isotropic = isotropic
@@ -166,7 +168,7 @@ class NMRD:
         The current implementation assumes proton (¹H) spins for the
         relaxation calculation.
         """
-        self.GAMMA = get_gyromagnetic_ratio("H") # H is enforced, improve in the future
+        self.GAMMA = get_gyromagnetic_ratio("H")  # H is enforced, improve in the future
 
         self.K = dipolar_prefactor(self.GAMMA, self.spin)
 
@@ -190,11 +192,7 @@ class NMRD:
                 )
             self.index_i = np.array(indices)
         else:
-            self.index_i = self._rng.choice(
-                indices,
-                size=self.number_i,
-                replace=False
-                )
+            self.index_i = self._rng.choice(indices, size=self.number_i, replace=False)
 
     # --- collect_data() stage ---
     def collect_data(self):
@@ -203,7 +201,6 @@ class NMRD:
 
         # Loop on all the atom of group i
         for i_idx in self.index_i:
-
             self._select_atoms_group_i(i_idx)
             self._select_atoms_group_j(i_idx)
             self._allocate_data_buffer()
@@ -250,17 +247,19 @@ class NMRD:
             i_idx,
             self.type_analysis,
         )
-        self.group_j = self.u.select_atoms(f'index {" ".join(map(str, index_j))}')
+        self.group_j = self.u.select_atoms(f"index {' '.join(map(str, index_j))}")
 
     def _allocate_data_buffer(self):
         """Allocate the per-atom F-value buffer, sized to the current group_j."""
         n_frames = self.u.trajectory.n_frames
         dtype = np.float32 if self.isotropic else np.complex64
-        self.data = np.zeros((self.dim, n_frames, self.group_j.atoms.n_atoms), dtype=dtype)
+        self.data = np.zeros(
+            (self.dim, n_frames, self.group_j.atoms.n_atoms), dtype=dtype
+        )
 
     def _loop_over_trajectory(self):
-        """Loop of the MDA trajectory and extract rij. 
-        
+        """Loop of the MDA trajectory and extract rij.
+
         Run over the MDA trajectory. If start, stop, or step are
         specified, only a sub-part of the trajectory is analyzed.
         """
@@ -273,10 +272,12 @@ class NMRD:
             angles = self.box[3:]
             if not (np.allclose(angles, angles[0]) and np.isclose(angles[0], 90.0)):
                 raise ValueError(NON_ORTHOGONAL_BOX)
-        
+
             rij = compute_rij(self.position_i, self.position_j, self.box, self.pbc)
             r, theta, phi = cartesian_to_spherical(rij)
-            F_val = spherical_harmonic_kernel(r, theta, phi, self.alpha_m, self.isotropic)
+            F_val = spherical_harmonic_kernel(
+                r, theta, phi, self.alpha_m, self.isotropic
+            )
             self.data[:, cpt] = F_val
 
     def _calculate_correlation_ij(self):
@@ -297,11 +298,17 @@ class NMRD:
 
         self._n_samples += 1
         self.results["gij_mean"], self.results["gij_M2"] = self._welford_update(
-            self.results["gij_mean"], self.results["gij_M2"], gij_i_norm, self._n_samples)        
+            self.results["gij_mean"],
+            self.results["gij_M2"],
+            gij_i_norm,
+            self._n_samples,
+        )
         self.results["R1_mean"], self.results["R1_M2"] = self._welford_update(
-            self.results["R1_mean"], self.results["R1_M2"], R1_i, self._n_samples)
+            self.results["R1_mean"], self.results["R1_M2"], R1_i, self._n_samples
+        )
         self.results["R2_mean"], self.results["R2_M2"] = self._welford_update(
-            self.results["R2_mean"], self.results["R2_M2"], R2_i, self._n_samples)
+            self.results["R2_mean"], self.results["R2_M2"], R2_i, self._n_samples
+        )
 
     @staticmethod
     def _welford_update(mean, M2, new_value, count):
@@ -329,22 +336,26 @@ class NMRD:
         Optional, for coarse grained model, apply a coefficient "hydrogen_per_atom" != 1
         """
         self.results["gij"] = normalize_correlation(
-            self.results["gij"], len(self.index_i), self.hydrogen_per_atom)
+            self.results["gij"], len(self.index_i), self.hydrogen_per_atom
+        )
 
     def _calculate_spectral_density(self):
         """Calculate spectral density J from the Fourier transform of the correlation function."""
         self.results["f"], self.results["J"] = compute_spectral_density(
-            self.results["t"], self.results["gij"], self.dim)
+            self.results["t"], self.results["gij"], self.dim
+        )
 
     def _calculate_spectrum(self):
         """Calculate relaxation rates R1 and R2 from spectral density J."""
         self.results["R1"], self.results["R2"] = compute_relaxation_rates(
-            self.results["f"], self.results["J"], self.K, self.isotropic)
-            
+            self.results["f"], self.results["J"], self.K, self.isotropic
+        )
+
         self.results["log"] = log_bin_arrays(
             self.results["f"],
             {"R1": self.results["R1"], "R2": self.results["R2"]},
-            self.num_log_points)
+            self.num_log_points,
+        )
 
     def _calculate_error_estimates(self):
         """Std and SEM of R1/R2 across atoms, from the Welford accumulators."""

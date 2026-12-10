@@ -19,29 +19,30 @@ from nmrdfrommd import NMRD
 def twomol_universe(twomol_files):
     return mda.Universe(*twomol_files)
 
+
 def test_nmr_initialization(twomol_universe):
     # Use first two atoms for both target and neighbor groups
     atom_group = twomol_universe.atoms[:2]
-    
+
     nmr = NMRD(
         u=twomol_universe,
         atom_group=atom_group,
         neighbor_group=atom_group,
-        type_analysis='full',
+        type_analysis="full",
         number_i=1,
         isotropic=True,
         frame_interval=0.02,
         hydrogen_per_atom=1.0,
         spin=0.5,
         pbc=True,
-        num_log_points=50
+        num_log_points=50,
     )
-    
+
     # Assert attributes are correctly set
     assert nmr.u == twomol_universe
     assert nmr.atom_group == atom_group
     assert nmr.neighbor_group == atom_group
-    assert nmr.type_analysis == 'full'
+    assert nmr.type_analysis == "full"
     assert nmr.number_i == 1
     assert nmr.isotropic is True
     assert np.isclose(nmr.frame_interval, 0.02)

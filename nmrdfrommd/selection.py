@@ -13,7 +13,9 @@ import numpy as np
 from .errors import EMPTY_J_GROUP
 
 
-def select_neighbor_indices(neighbor_resids, neighbor_indices, res_id_i, i_idx, type_analysis):
+def select_neighbor_indices(
+    neighbor_resids, neighbor_indices, res_id_i, i_idx, type_analysis
+):
     """Select neighbor atom indices j according to the analysis type.
 
     Parameters

@@ -27,13 +27,15 @@ GYROMAGNETIC_RATIOS = {
     "P": 2 * np.pi * 17.235e6,
 }
 
+
 def get_gyromagnetic_ratio(atom: str) -> float:
     """Return the gyromagnetic ratio (rad/s/T) of a given atom symbol."""
     try:
         return GYROMAGNETIC_RATIOS[atom.upper()]
     except KeyError:
         raise ValueError(f"Unknown atom type '{atom}'. Add it to GYROMAGNETIC_RATIOS.")
-    
+
+
 def dipolar_prefactor(gamma, spin):
     """
     Return dipolar relaxation prefactor K.
@@ -52,6 +54,9 @@ def dipolar_prefactor(gamma, spin):
     """
     return (
         (3 / 2)
-        * (cst.mu_0 / (4 * np.pi)) ** 2 * cst.hbar**2
-        * gamma**4 * spin * (spin + 1)
+        * (cst.mu_0 / (4 * np.pi)) ** 2
+        * cst.hbar**2
+        * gamma**4
+        * spin
+        * (spin + 1)
     )

@@ -38,6 +38,7 @@ def compute_rij(pos_i, pos_j, box, pbc=True):
 
     return dr
 
+
 def cartesian_to_spherical(rij):
     """
     Convert Cartesian coordinates to spherical coordinates.
@@ -63,6 +64,7 @@ def cartesian_to_spherical(rij):
     phi = np.arctan2(y, x)
 
     return r, theta, phi
+
 
 def spherical_harmonic_kernel(r, theta, phi, alpha_m, isotropic=True):
     """Evaluate the rank-2 spherical harmonic kernel F_m(r, theta, phi).

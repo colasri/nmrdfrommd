@@ -38,11 +38,7 @@ def test_R1_equals_R2_at_zero_frequency(twomol_universe):
 
     u, group = twomol_universe
 
-    nmrd = NMRD(
-        u=u,
-        atom_group=group,
-        pbc=False
-    )
+    nmrd = NMRD(u=u, atom_group=group, pbc=False)
 
     nmrd.run_analysis()
 

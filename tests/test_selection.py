@@ -7,21 +7,30 @@ from nmrdfrommd.selection import select_neighbor_indices
 def test_full_excludes_only_self(two_molecule_system):
     """'full' should return every atom except i_idx itself."""
     resids, indices, _ = two_molecule_system
-    index_j = select_neighbor_indices(resids, indices, res_id_i=1, i_idx=0, type_analysis="full")
+    index_j = select_neighbor_indices(
+        resids, indices, res_id_i=1, i_idx=0, type_analysis="full"
+    )
     np.testing.assert_array_equal(index_j, [1, 2, 3, 4, 5])
+
 
 def test_intra_molecular_keeps_same_residue_excluding_self(two_molecule_system):
     """'intra_molecular' should keep atoms with the same resid, excluding i_idx."""
     resids, indices, _ = two_molecule_system
-    index_j = select_neighbor_indices(resids, indices, res_id_i=1, i_idx=0, type_analysis="intra_molecular")
+    index_j = select_neighbor_indices(
+        resids, indices, res_id_i=1, i_idx=0, type_analysis="intra_molecular"
+    )
     np.testing.assert_array_equal(index_j, [1, 2])
+
 
 def test_inter_molecular_keeps_other_residues(two_molecule_system):
     """'inter_molecular' should keep atoms from a different residue (i is
     excluded automatically since its own resid matches res_id_i)."""
     resids, indices, _ = two_molecule_system
-    index_j = select_neighbor_indices(resids, indices, res_id_i=1, i_idx=0, type_analysis="inter_molecular")
+    index_j = select_neighbor_indices(
+        resids, indices, res_id_i=1, i_idx=0, type_analysis="inter_molecular"
+    )
     np.testing.assert_array_equal(index_j, [3, 4, 5])
+
 
 def test_empty_selection_raises_value_error():
     """A molecule with no other atoms should raise, not silently return empty."""
@@ -29,14 +38,20 @@ def test_empty_selection_raises_value_error():
     indices = np.array([0, 1, 2, 3])
 
     with pytest.raises(ValueError):
-        select_neighbor_indices(resids, indices, res_id_i=1, i_idx=0, type_analysis="intra_molecular")
+        select_neighbor_indices(
+            resids, indices, res_id_i=1, i_idx=0, type_analysis="intra_molecular"
+        )
+
 
 def test_unknown_type_analysis_raises_key_error(two_molecule_system):
     """An unsupported type_analysis should fail loudly; validity is normally
     enforced upstream in _verify_entry, this just documents the contract."""
     resids, indices, _ = two_molecule_system
     with pytest.raises(KeyError):
-        select_neighbor_indices(resids, indices, res_id_i=1, i_idx=0, type_analysis="bogus")
+        select_neighbor_indices(
+            resids, indices, res_id_i=1, i_idx=0, type_analysis="bogus"
+        )
+
 
 def test_intra_molecular_two_hydrogens_returns_one(two_molecule_system):
     """
@@ -47,7 +62,7 @@ def test_intra_molecular_two_hydrogens_returns_one(two_molecule_system):
     resids, indices, atom_types = two_molecule_system
 
     # focus on hydrogen atoms only
-    h_mask = (atom_types == "H")
+    h_mask = atom_types == "H"
     h_indices = indices[h_mask]
     h_resids = resids[h_mask]
     h_types = atom_types[h_mask]
@@ -75,6 +90,7 @@ def test_intra_molecular_two_hydrogens_returns_one(two_molecule_system):
     # 3. and it must be the correct hydrogen
     np.testing.assert_array_equal(index_j, [h_indices[1]])
 
+
 def test_intra_molecular_hydrogen_other_molecule(two_molecule_system):
     """
     In a system with two identical molecules (H H O),
@@ -85,7 +101,7 @@ def test_intra_molecular_hydrogen_other_molecule(two_molecule_system):
     resids, indices, atom_types = two_molecule_system
 
     # focus on hydrogen atoms only
-    h_mask = (atom_types == "H")
+    h_mask = atom_types == "H"
     h_indices = indices[h_mask]
     h_resids = resids[h_mask]
     h_types = atom_types[h_mask]
@@ -117,6 +133,7 @@ def test_intra_molecular_hydrogen_other_molecule(two_molecule_system):
     # 4. must be the correct hydrogen partner
     np.testing.assert_array_equal(index_j, [h_indices[1]])
 
+
 def test_inter_molecular_hydrogen_selects_other_molecule(two_molecule_system):
     """
     In a system with two identical molecules (H H O),
@@ -126,7 +143,7 @@ def test_inter_molecular_hydrogen_selects_other_molecule(two_molecule_system):
     resids, indices, atom_types = two_molecule_system
 
     # restrict to hydrogen only
-    h_mask = (atom_types == "H")
+    h_mask = atom_types == "H"
     h_indices = indices[h_mask]
     h_resids = resids[h_mask]
     h_types = atom_types[h_mask]

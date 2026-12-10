@@ -18,6 +18,7 @@ def test_fourier_transform_frequency_axis():
 
     np.testing.assert_allclose(out[:, 0], expected)
 
+
 def test_fourier_transform_sine_peak():
     """A sine wave produces a dominant peak at the correct frequency."""
     t_ps = np.linspace(0, 1e6, 2048)
@@ -41,6 +42,7 @@ def test_fourier_transform_sine_peak():
     # allow small numerical + leakage tolerance
     np.testing.assert_allclose(peak_freq, f_mhz, rtol=5e-2)
 
+
 def test_compute_spectral_density_matches_fourier_transform():
     """For dim=1, compute_spectral_density reduces to a single fourier_transform call."""
     t_ps = np.linspace(0, 10, 100)
@@ -53,14 +55,17 @@ def test_compute_spectral_density_matches_fourier_transform():
     np.testing.assert_allclose(f, expected[:, 0])
     np.testing.assert_allclose(J[0], np.real(expected[:, 1]))
 
+
 def test_compute_spectral_density_multiple_components():
     """Each component m is transformed independently; shapes and per-row results match."""
     t_ps = np.linspace(0, 10, 64)
-    gij = np.stack([
-        np.exp(-t_ps / 2.0),
-        np.exp(-t_ps / 4.0),
-        np.zeros_like(t_ps),
-    ])
+    gij = np.stack(
+        [
+            np.exp(-t_ps / 2.0),
+            np.exp(-t_ps / 4.0),
+            np.zeros_like(t_ps),
+        ]
+    )
 
     f, J = compute_spectral_density(t_ps, gij, dim=3)
 
@@ -68,6 +73,7 @@ def test_compute_spectral_density_multiple_components():
     for m in range(3):
         expected = fourier_transform(np.column_stack((t_ps, gij[m])))
         np.testing.assert_allclose(J[m], np.real(expected[:, 1]))
+
 
 def test_compute_spectral_density_zero_signal_gives_zero_spectrum():
     """A flat zero correlation function has zero spectral density everywhere."""
