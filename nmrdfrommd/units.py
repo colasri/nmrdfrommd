@@ -7,6 +7,7 @@ Internal convention (matches MDAnalysis and common NMR usage):
 Anything else (K, gamma, ...) is SI, converted to/from the above only
 at the points imported from here.
 """
+
 from scipy import constants as cst
 
 PS_TO_S = cst.pico

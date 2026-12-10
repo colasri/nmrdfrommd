@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Utilities for NMRDfromMD package."""
 # -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-
 #
@@ -31,6 +30,7 @@ def find_nearest(data, value):
     if data.ndim != 1:
         raise ValueError("Input `data` must be a 1D array.")
     return np.abs(data - value).argmin()
+
 
 def log_bin(x, y, num_bins):
     """
@@ -74,12 +74,15 @@ def log_bin(x, y, num_bins):
     indices = np.digitize(x, log_bins)
 
     # Compute mean of y-values in each bin
-    binned_y = np.array([
-        y[indices == i].mean() if np.any(indices == i) else np.nan
-        for i in range(1, len(log_bins))
-    ])
+    binned_y = np.array(
+        [
+            y[indices == i].mean() if np.any(indices == i) else np.nan
+            for i in range(1, len(log_bins))
+        ]
+    )
 
     return bin_centers, binned_y
+
 
 def log_bin_arrays(f, arrays, num_bins):
     """Log-bin multiple frequency-domain quantities onto a shared grid.

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Relaxation functions for NMRDfromMD package."""
 # -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-
 #
@@ -9,11 +8,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import numpy as np
-from scipy import constants as cst
 from scipy.interpolate import interp1d
 
-from .utilities import find_nearest
 from .units import ANGSTROM_TO_M
+from .utilities import find_nearest
 
 
 def compute_relaxation_rates(f, J, K, isotropic):
@@ -38,21 +36,24 @@ def compute_relaxation_rates(f, J, K, isotropic):
     R1, R2 : np.ndarray
         Relaxation rates on the same frequency grid as f.
     """
-    prefactor = K / ANGSTROM_TO_M ** 6  # Angstrom^6 * s^-2 (K rescaled m^6 -> Angstrom^6 to match J)
-    idx0 = find_nearest(f, 0.0)         # index, dimensionless
-    J0 = J[0]                           # Angstrom^-6 * s
+    prefactor = (
+        K / ANGSTROM_TO_M**6
+    )  # Angstrom^6 * s^-2 (K rescaled m^6 -> Angstrom^6 to match J)
+    idx0 = find_nearest(f, 0.0)  # index, dimensionless
+    J0 = J[0]  # Angstrom^-6 * s
 
     if isotropic:
-        J02 = interp1d(f, J0, fill_value="extrapolate")(2 * f)            # Angstrom^-6 * s
-        R1 = prefactor * (J0 + 4 * J02) / 6                               # s^-1
-        R2 = prefactor * (3 / 2 * J0[idx0] + 5 / 2 * J0 + J02) / 6        # s^-1
+        J02 = interp1d(f, J0, fill_value="extrapolate")(2 * f)  # Angstrom^-6 * s
+        R1 = prefactor * (J0 + 4 * J02) / 6  # s^-1
+        R2 = prefactor * (3 / 2 * J0[idx0] + 5 / 2 * J0 + J02) / 6  # s^-1
     else:
-        J1 = J[1]                                                         # Angstrom^-6 * s
-        J2 = interp1d(f, J[2], fill_value="extrapolate")(2 * f)           # Angstrom^-6 * s
-        R1 = prefactor * (J1 + J2)                                        # s^-1
-        R2 = prefactor * (J0[idx0] + 10 * J1 + J2) / 4                    # s^-1
+        J1 = J[1]  # Angstrom^-6 * s
+        J2 = interp1d(f, J[2], fill_value="extrapolate")(2 * f)  # Angstrom^-6 * s
+        R1 = prefactor * (J1 + J2)  # s^-1
+        R2 = prefactor * (J0[idx0] + 10 * J1 + J2) / 4  # s^-1
 
     return R1, R2  # s^-1, s^-1
+
 
 def compute_relaxation_times(f, R1, R2, R1_err=None, R2_err=None):
     """Compute T1/T2 relaxation times and uncertainties.
@@ -88,10 +89,10 @@ def compute_relaxation_times(f, R1, R2, R1_err=None, R2_err=None):
 
     if R1_err is not None:
         T1_err = np.zeros_like(R1)
-        T1_err[mask1] = R1_err[mask1] / R1[mask1]**2
+        T1_err[mask1] = R1_err[mask1] / R1[mask1] ** 2
 
     if R2_err is not None:
         T2_err = np.zeros_like(R2)
-        T2_err[mask2] = R2_err[mask2] / R2[mask2]**2
+        T2_err[mask2] = R2_err[mask2] / R2[mask2] ** 2
 
     return T1, T2, T1_err, T2_err

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Physics validation tests for NMRDfromMD.
 
@@ -7,6 +6,7 @@ limits of NMR relaxation theory.
 """
 
 import numpy as np
+
 from nmrdfrommd import NMRD
 
 
@@ -38,11 +38,7 @@ def test_R1_equals_R2_at_zero_frequency(twomol_universe):
 
     u, group = twomol_universe
 
-    nmrd = NMRD(
-        u=u,
-        atom_group=group,
-        pbc=False
-    )
+    nmrd = NMRD(u=u, atom_group=group, pbc=False)
 
     nmrd.run_analysis()
 

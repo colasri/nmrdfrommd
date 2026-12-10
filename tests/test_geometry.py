@@ -1,8 +1,9 @@
-from scipy import constants as cst
 import numpy as np
-import pytest
 
-from nmrdfrommd.geometry import compute_rij, cartesian_to_spherical, spherical_harmonic_kernel
+from nmrdfrommd.geometry import (
+    cartesian_to_spherical,
+    compute_rij,
+)
 
 
 def test_compute_rij_no_pbc():
@@ -15,6 +16,7 @@ def test_compute_rij_no_pbc():
 
     np.testing.assert_allclose(rij, [0.5, 1.0, 1.0])
 
+
 def test_compute_rij_pbc_wrap():
     """Verify minimum-image convention correctly wraps distances under PBC."""
     pos_i = np.array([9.8, 0.2, 0.2])
@@ -25,6 +27,7 @@ def test_compute_rij_pbc_wrap():
 
     # should wrap to -0.4 in x direction
     np.testing.assert_allclose(rij[0], -0.4)
+
 
 def test_compute_rij_antisymmetry():
     """Ensure displacement vector is antisymmetric: r_ij = -r_ji."""
@@ -37,6 +40,7 @@ def test_compute_rij_antisymmetry():
 
     np.testing.assert_allclose(rij, -rji)
 
+
 def test_cartesian_to_spherical_basic():
     """Convert a Cartesian unit vector along x-axis to spherical coordinates."""
     rij = np.array([1.0, 0.0, 0.0])
@@ -47,22 +51,26 @@ def test_cartesian_to_spherical_basic():
     assert np.isclose(theta, np.pi / 2)
     assert np.isclose(phi, 0.0)
 
+
 def test_cartesian_to_spherical_batch():
     """Ensure function supports batched (N, 3) Cartesian input."""
-    rij = np.array([[1, 0, 0],
-                    [0, 1, 0]])
+    rij = np.array([[1, 0, 0], [0, 1, 0]])
 
     r, theta, phi = cartesian_to_spherical(rij)
 
     assert r.shape == (2,)
+    assert theta.shape == (2,)
+    assert phi.shape == (2,)
+
 
 def test_cartesian_to_spherical_zero():
     """Handle zero vector without crashing and return zero radius."""
     rij = np.array([0.0, 0.0, 0.0])
 
-    r, theta, phi = cartesian_to_spherical(rij)
+    r, _, _ = cartesian_to_spherical(rij)
 
     assert np.isclose(r, 0.0)
+
 
 # def test_spherical_harmonic_kernel_basic():
 #     """Kernel returns finite, correctly shaped output for simple input."""

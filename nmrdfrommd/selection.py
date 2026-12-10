@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """election functions for NMRDfromMD package."""
 # -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-
 #
@@ -8,12 +7,12 @@
 # Released under the GNU Public Licence, v3 or any higher version
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import numpy as np
-
 from .errors import EMPTY_J_GROUP
 
 
-def select_neighbor_indices(neighbor_resids, neighbor_indices, res_id_i, i_idx, type_analysis):
+def select_neighbor_indices(
+    neighbor_resids, neighbor_indices, res_id_i, i_idx, type_analysis
+):
     """Select neighbor atom indices j according to the analysis type.
 
     Parameters

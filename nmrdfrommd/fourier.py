@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fourier transform functions for NMRDfromMD package."""
 # -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-
 #
@@ -9,7 +8,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import numpy as np
-from .units import PS_TO_S, HZ_TO_MHZ
+
+from .units import HZ_TO_MHZ, PS_TO_S
 
 
 def fourier_transform(
@@ -17,7 +17,7 @@ def fourier_transform(
     *,
     normalize=False,
     spectrum_scaling="two_sided_time_domain",
-    output_freq_unit="MHz"
+    output_freq_unit="MHz",
 ):
     """
     Convention-explicit Fourier transform.
@@ -101,6 +101,7 @@ def fourier_transform(
         raise ValueError(f"Unknown output_freq_unit: {output_freq_unit}")
 
     return np.column_stack((freqs, spectrum))
+
 
 def compute_spectral_density(t, gij, dim):
     """Compute spectral density J(f) from correlation function gij(t).
