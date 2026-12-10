@@ -52,68 +52,50 @@ purpose, and fix any new findings in the same change.
 
 ## Continuous integration
 
-The GitHub Actions workflow (`.github/workflows/python-app.yml`) runs:
+The GitHub Actions workflow (`.github/workflows/python-app.yml`) runs on
+every push and pull request to `main`, and can also be started by hand
+from the Actions tab ("Run workflow"). It runs:
 
-- the test suite on Python 3.12 and on the newest stable Python, and
-  uploads the coverage reports (`coverage.xml` and `htmlcov/`) as
-  workflow artifacts named `coverage-py<version>`;
-- ruff and ty.
+- the test suite on Python 3.12 and on the newest stable Python, with the
+  latest versions of the dependencies, and uploads the coverage reports
+  (`coverage.xml` and `htmlcov/`) as artifacts named
+  `coverage-py<version>-<dependencies>`. Failures on the newest Python
+  are shown, but do not fail the workflow, because dependencies may lack
+  wheels for it right after a Python release;
+- the test suite on Python 3.12 with the oldest dependency versions
+  allowed by `pyproject.toml`. When you change a minimum version in
+  `pyproject.toml`, update the `pins` of this job too;
+- ruff and ty;
+- a build of the sdist and wheel, checked with `twine check`, and
+  uploaded as an artifact named `dist`.
 
-## Publish new pip version (1)
+Dependabot (`.github/dependabot.yml`) opens a monthly pull request to
+update the GitHub Actions used by the workflow.
 
-Publish a new pip version by following those
-[instructions](https://gist.github.com/arsho/fc651bfadd8a0f42be72156fd21bd8a9).
+## Releasing a new version
 
-1 - if necessary, update *docs/source/conf.py*, *CITATION.cff*, and *setup.py*
+Releases are meant to be published to PyPI by the `publish` job of the
+workflow, using PyPI trusted publishing (no token is stored in the
+repository):
 
-2 - Create source distribution using
+1. Update `version` in `pyproject.toml`, and merge that change into
+   `main`.
+2. Tag the merge commit and push the tag:
 
-``` bash
-    python3 setup.py sdist
-```
+   ```bash
+   git tag v0.3.0
+   git push origin v0.3.0
+   ```
 
-3 - Create a new release on GitHub using the generated tar.gz file located in dist/
+3. The workflow builds the package and, once the tests pass, uploads it
+   to PyPI.
 
-4 - Update the link terminating with *tar.gz* in setup.py
-
-5 - Create wheel using:
-
-``` bash
-    python3 setup.py bdist_wheel
-```
-
-6 - Upload to pypi using (with the appropriate number):
-
-``` bash
-    twine upload dist/nmrdfrommd-0.2.0*
-```
-
-## Publish new pip version (2)
-
-This instruction are from [this page](https://gist.github.com/arsho/fc651bfadd8a0f42be72156fd21bd8a9).
-
-Install last version using 
+Note: the `publish` job does not run yet. The workflow is not triggered
+by tags, and the job's configuration needs updating (see `REVIEW.md`).
+Until then, a release can be built and checked locally with:
 
 ```bash
-    pip install -e .
+pip install build twine
+python -m build
+twine check dist/*
 ```
-
-1 - Update version in conf.py
-
-2 - Update CITATION.cff
-
-3 - Update setup.py
-
-4 - Update CHANGELOG
-
-5 - Create source distribution using python3 setup.py sdist
-
-6 - Create a new release on Github using the generated tar.gz file
-
-7 - Update the link in setup.py
-
-8 - Create wheel using python3 setup.py bdist_wheel
-
-9 - Upload to pypi using twine upload dist/nmrdfrommd-0.1.0* \
-
-
