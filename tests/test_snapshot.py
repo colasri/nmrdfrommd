@@ -92,6 +92,21 @@ def comparable(key, arrays):
     return value
 
 
+def scale(key, arrays):
+    """Largest finite value of the array `key`, the reference for its tolerance.
+
+    Log-binned arrays leave out f = 0, where R1 and R2 can be the only values
+    well above rounding noise (for example when G is nearly constant). They
+    are therefore scaled on the full array: log_R1 on R1, log_R2 on R2.
+    """
+    source = key.removeprefix("log_")
+    if source == key or source == "f" or source not in arrays:
+        source = key
+    values = comparable(source, arrays)
+    finite = np.abs(values[np.isfinite(values)])
+    return finite.max() if finite.size else 0.0
+
+
 @pytest.mark.parametrize("case", [*CASES, "two_molecules_file"])
 def test_results_match_snapshot(case, twomol_files, update_snapshots):
     arrays = flatten(run_case(case, twomol_files))
@@ -110,12 +125,10 @@ def test_results_match_snapshot(case, twomol_files, update_snapshots):
         actual_value = comparable(key, arrays)
         expected_value = comparable(key, expected)
         assert actual_value.shape == expected_value.shape, key
-        finite = np.abs(expected_value[np.isfinite(expected_value)])
-        scale = finite.max() if finite.size else 0.0
         np.testing.assert_allclose(
             actual_value,
             expected_value,
             rtol=RTOL,
-            atol=RTOL * scale,
+            atol=RTOL * scale(key, expected),
             err_msg=f"{case}: {key}",
         )
