@@ -1,4 +1,4 @@
-name: Python application
+name: CI
 
 on:
   push:
@@ -8,16 +8,37 @@ on:
   # Adds a "Run workflow" button in the Actions tab (any branch).
   workflow_dispatch:
 
+# Read-only token by default; a job that needs more asks for it.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its runs still in progress.
+# Runs on main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
-    name: Tests (Python ${{ matrix.python-version }})
+    name: Tests (Python ${{ matrix.python-version }}, ${{ matrix.dependencies }} dependencies)
     runs-on: ubuntu-latest
+    # Right after a Python release, dependencies such as MDAnalysis may not
+    # have wheels for it yet. Failures on the newest Python are shown, but
+    # do not fail the workflow.
+    continue-on-error: ${{ matrix.python-version == '3.x' }}
 
     strategy:
       fail-fast: false
       matrix:
         # "3.x" resolves to the newest stable Python release.
         python-version: [ "3.12", "3.x" ]
+        dependencies: [ latest ]
+        include:
+          # The oldest versions allowed by pyproject.toml, on the oldest
+          # supported Python. Keep in sync with [project] dependencies.
+          - python-version: "3.12"
+            dependencies: minimum
+            pins: '"numpy==2.0.*" "scipy==1.15.*" "MDAnalysis==2.8.*"'
 
     steps:
     - uses: actions/checkout@v4
@@ -30,7 +51,9 @@ jobs:
     - name: Install package and test dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -e . --group test
+        pip install -e . --group test ${{ matrix.pins }}
+    - name: Show dependency versions
+      run: pip list | grep -iE '^(numpy|scipy|mdanalysis) '
     - name: Test with pytest
       run: |
         pytest --cov --cov-report=term-missing --cov-report=xml --cov-report=html
@@ -38,7 +61,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: coverage-py${{ matrix.python-version }}
+        name: coverage-py${{ matrix.python-version }}-${{ matrix.dependencies }}
         path: |
           coverage.xml
           htmlcov/
@@ -70,6 +93,29 @@ jobs:
     - name: ty
       if: always()
       run: ty check --python "$(which python)"
+
+  package:
+    name: Build and check the package
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Build the sdist and wheel
+      run: |
+        python -m pip install --upgrade pip
+        pip install build twine
+        python -m build
+    - name: Check the package metadata
+      run: twine check --strict dist/*
+    - name: Upload the built package
+      uses: actions/upload-artifact@v4
+      with:
+        name: dist
+        path: dist/
 
   publish:
     needs: build

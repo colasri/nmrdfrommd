@@ -1,0 +1,10 @@
+# Opens pull requests to update the GitHub Actions used by the workflows.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
