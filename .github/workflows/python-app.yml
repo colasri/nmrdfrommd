@@ -57,6 +57,11 @@ jobs:
     - name: Test with pytest
       run: |
         pytest --cov --cov-report=term-missing --cov-report=xml --cov-report=html
+    - name: Benchmark smoke test
+      # Only checks that the benchmark script runs; timings on shared CI
+      # runners are too noisy to compare.
+      if: matrix.python-version == '3.12' && matrix.dependencies == 'latest'
+      run: python benchmarks/bench.py --quick
     - name: Upload coverage reports
       if: always()
       uses: actions/upload-artifact@v4
