@@ -1,4 +1,5 @@
-# Opens pull requests to update the GitHub Actions used by the workflows.
+# Opens pull requests to update the GitHub Actions used by the workflows,
+# and the versions locked in uv.lock (including the pinned ruff and ty).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,4 +8,11 @@ updates:
       interval: monthly
     groups:
       github-actions:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python-dependencies:
         patterns: ["*"]
