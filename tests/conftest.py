@@ -4,6 +4,7 @@ import MDAnalysis as mda
 import numpy as np
 import pytest
 from MDAnalysis.coordinates.memory import MemoryReader
+from synthetic import DEFAULT_BOX, build_universe
 
 TWOMOL_DIR = Path(__file__).parent / "datafiles" / "twomolecules"
 
@@ -53,46 +54,13 @@ def two_molecule_system():
     return resids, indices, atom_types
 
 
-# Orthorhombic box: lengths in Angstrom, angles in degrees.
-DEFAULT_BOX = (50.0, 50.0, 50.0, 90.0, 90.0, 90.0)
 RIGID_DIPOLE_DISTANCE = 2.0  # Angstrom
-
-
-def _build_universe(coords, names, resids, dt=1.0, box=DEFAULT_BOX):
-    """Build an in-memory universe.
-
-    Parameters
-    ----------
-    coords : array-like, shape (n_frames, n_atoms, 3)
-        Positions in Angstrom.
-    names : list of str
-        Atom names, also used as elements.
-    resids : list of int
-        Residue (molecule) id of each atom.
-    dt : float
-        Time between frames, in ps.
-    box : sequence of 6 floats or None
-        Box dimensions; None gives a trajectory without box information.
-    """
-    coords = np.asarray(coords, dtype=np.float32)
-    residues = sorted(set(resids))
-    u = mda.Universe.empty(
-        coords.shape[1],
-        n_residues=len(residues),
-        atom_resindex=[residues.index(r) for r in resids],
-        trajectory=True,
-    )
-    u.add_TopologyAttr("name", names)
-    u.add_TopologyAttr("elements", names)
-    u.add_TopologyAttr("resid", residues)
-    u.load_new(coords, format=MemoryReader, dt=dt, dimensions=box)
-    return u
 
 
 @pytest.fixture
 def make_universe():
-    """Factory for an in-memory universe; see _build_universe for the arguments."""
-    return _build_universe
+    """Factory for an in-memory universe; see synthetic.build_universe."""
+    return build_universe
 
 
 @pytest.fixture
