@@ -9,14 +9,14 @@ description = "Calculate dipolar NMR relaxation rates from molecular dynamics tr
 authors = [
     { name = "Simon Gravelle", email = "simon.gravelle@cnrs.fr" }
 ]
-readme = "LONG_DESCRIPTION.rst"
+readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE.txt"]
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2",
     "scipy>=1.15",
-    "MDAnalysis",
+    "MDAnalysis>=2.8",  # first release that supports numpy 2
 ]
 
 [project.urls]
