@@ -36,6 +36,42 @@ pytest --cov --cov-report=term-missing --cov-report=html
 The editable install matters here: with a regular install, the tests
 import the copy in `site-packages` and coverage of `nmrdfrommd/` reads 0%.
 
+### Tests that guard the results
+
+Three groups of tests make sure that a change to the implementation
+(for example an optimisation) does not change the results:
+
+- `tests/test_reference_implementation.py` compares the correlation
+  function with a naive, independent implementation, on small synthetic
+  systems (`tests/synthetic.py`);
+- `tests/test_invariance.py` checks that the results do not depend on
+  the order of the atoms, a translation, or periodic images;
+- `tests/test_snapshot.py` compares every result of `run_analysis()`
+  with reference values saved in `tests/snapshots/`.
+
+When a change is meant to modify the results (a physics fix, for
+example), regenerate the snapshots on purpose, review the change, and
+commit them with it:
+
+```bash
+pytest tests/test_snapshot.py --update-snapshots
+```
+
+## Benchmark
+
+`benchmarks/bench.py` measures the run time and peak memory of `NMRD`
+on synthetic water-like systems, varying one parameter at a time
+(target atoms, neighbours, frames, analysis options). It takes about a
+minute; the trajectory files are written once to `benchmarks/.cache/`.
+
+```bash
+python benchmarks/bench.py --output before.json   # on the reference branch
+python benchmarks/bench.py --compare before.json  # after a change
+```
+
+Run both on the same machine, with nothing else running. CI only runs
+`--quick`, to check that the script works.
+
 ## Linting and type checking
 
 ```bash

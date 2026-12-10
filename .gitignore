@@ -11,3 +11,4 @@ coverage.xml
 htmlcov/
 # Reference results of tests/test_snapshot.py are tracked.
 !tests/snapshots/*.npz
+benchmarks/.cache/
