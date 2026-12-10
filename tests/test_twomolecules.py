@@ -74,7 +74,7 @@ def test_distance(twomol_universe):
     assert np.isclose(rij[2], 0.0)
 
 
-def test_distance(twomol_universe):
+def test_spherical_coordinates(twomol_universe):
     """Assert that the calculated spherical functions are correct."""
     u, group_H2O = twomol_universe
 

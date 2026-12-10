@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from scipy import constants as cst
 
 from nmrdfrommd.correlation import autocorrelation_function, compute_correlation_time
@@ -58,61 +59,38 @@ def test_wiener_khinchin_matches_legacy():
     )
 
 
-def test_autocorrelation_of_constant_signal():
+# Run each property check with both implementations.
+both_implementations = pytest.mark.parametrize("use_wiener_khinchin", [True, False])
+
+
+@both_implementations
+def test_autocorrelation_of_constant_signal(use_wiener_khinchin):
     """Constant signal has constant autocorrelation."""
     data = np.ones(100)
 
-    ac = autocorrelation_function(data, use_wiener_khinchin=True)
+    ac = autocorrelation_function(data, use_wiener_khinchin=use_wiener_khinchin)
 
     np.testing.assert_allclose(ac, 1.0)
 
 
-def test_autocorrelation_at_zero_lag():
+@both_implementations
+def test_autocorrelation_at_zero_lag(use_wiener_khinchin):
     """Zero-lag autocorrelation equals the mean square value."""
     rng = np.random.default_rng(12345)
     data = rng.random(100)
 
-    ac = autocorrelation_function(data, use_wiener_khinchin=True)
+    ac = autocorrelation_function(data, use_wiener_khinchin=use_wiener_khinchin)
 
     assert np.isclose(ac[0], np.mean(data**2))
 
 
-def test_autocorrelation_of_sine_wave():
+@both_implementations
+def test_autocorrelation_of_sine_wave(use_wiener_khinchin):
     """Autocorrelation of a sine wave is periodic."""
     t = np.linspace(0, 10 * np.pi, 1000)
     data = np.sin(t)
 
-    ac = autocorrelation_function(data, use_wiener_khinchin=True)
-
-    assert ac[0] > 0
-    assert ac[100] < ac[0]
-
-
-def test_autocorrelation_of_constant_signal():
-    """Constant signal has constant autocorrelation."""
-    data = np.ones(100)
-
-    ac = autocorrelation_function(data, use_wiener_khinchin=False)
-
-    np.testing.assert_allclose(ac, 1.0)
-
-
-def test_autocorrelation_at_zero_lag():
-    """Zero-lag autocorrelation equals the mean square value."""
-    rng = np.random.default_rng(12345)
-    data = rng.random(100)
-
-    ac = autocorrelation_function(data, use_wiener_khinchin=False)
-
-    assert np.isclose(ac[0], np.mean(data**2))
-
-
-def test_autocorrelation_of_sine_wave():
-    """Autocorrelation of a sine wave is periodic."""
-    t = np.linspace(0, 10 * np.pi, 1000)
-    data = np.sin(t)
-
-    ac = autocorrelation_function(data, use_wiener_khinchin=False)
+    ac = autocorrelation_function(data, use_wiener_khinchin=use_wiener_khinchin)
 
     assert ac[0] > 0
     assert ac[100] < ac[0]
