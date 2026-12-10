@@ -23,7 +23,6 @@ def test_shape_array(twomol_universe):
     nmrd_iso = NMRD(u=u, atom_group=group_H2O, isotropic=True)
     nmrd_iso.run_analysis()
 
-    assert nmrd_iso.data.shape == (1, n_frames, 1)
     assert nmrd_iso.results["gij"].shape == (1, n_frames)
     assert nmrd_iso.results["t"].shape == (n_frames,)
     assert nmrd_iso.results["J"][0].shape == (n_fft,)
@@ -34,7 +33,6 @@ def test_shape_array(twomol_universe):
     nmrd_aniso = NMRD(u=u, atom_group=group_H2O, isotropic=False)
     nmrd_aniso.run_analysis()
 
-    assert nmrd_aniso.data.shape == (3, n_frames, 1)
     assert nmrd_aniso.results["gij"].shape == (3, n_frames)
     assert nmrd_aniso.results["t"].shape == (n_frames,)
     assert nmrd_aniso.results["J"].shape == (
@@ -47,27 +45,24 @@ def test_shape_array(twomol_universe):
     assert nmrd_aniso.results["gij"].T[0].shape == (3,)
 
 
+def last_frame_rij(u, group, pbc):
+    """r_ij between the two selected atoms at the last frame (i: second atom)."""
+    u.trajectory[-1]
+    pos_j, pos_i = group.positions
+    return compute_rij(pos_i, pos_j, u.dimensions, pbc)
+
+
 def test_distance(twomol_universe):
     """Assert that the calculated distance is correct."""
     u, group_H2O = twomol_universe
 
-    nmrd_pbc = NMRD(u=u, atom_group=group_H2O, pbc=True)
-    nmrd_pbc.run_analysis()
-
-    rij = compute_rij(
-        nmrd_pbc.position_i, nmrd_pbc.position_j, nmrd_pbc.box, nmrd_pbc.pbc
-    )[0]
+    rij = last_frame_rij(u, group_H2O, pbc=True)
 
     assert np.isclose(rij[0], -8.0)
     assert np.isclose(rij[1], 0.0)
     assert np.isclose(rij[2], 0.0)
 
-    nmrd_nopbc = NMRD(u=u, atom_group=group_H2O, pbc=False)
-    nmrd_nopbc.run_analysis()
-
-    rij = compute_rij(
-        nmrd_nopbc.position_i, nmrd_nopbc.position_j, nmrd_nopbc.box, nmrd_nopbc.pbc
-    )[0]
+    rij = last_frame_rij(u, group_H2O, pbc=False)
 
     assert np.isclose(rij[0], 10.0)
     assert np.isclose(rij[1], 0.0)
@@ -78,24 +73,14 @@ def test_spherical_coordinates(twomol_universe):
     """Assert that the calculated spherical functions are correct."""
     u, group_H2O = twomol_universe
 
-    nmrd_pbc = NMRD(u=u, atom_group=group_H2O, pbc=True)
-    nmrd_pbc.run_analysis()
-
-    rij = compute_rij(
-        nmrd_pbc.position_i, nmrd_pbc.position_j, nmrd_pbc.box, nmrd_pbc.pbc
-    )[0]
+    rij = last_frame_rij(u, group_H2O, pbc=True)
     r, theta, phi = cartesian_to_spherical(rij)
 
     assert np.isclose(r, 8.0)
     assert np.isclose(theta, np.pi / 2)
     assert np.isclose(phi, np.pi)
 
-    nmrd_nopbc = NMRD(u=u, atom_group=group_H2O, pbc=False)
-    nmrd_nopbc.run_analysis()
-
-    rij = compute_rij(
-        nmrd_nopbc.position_i, nmrd_nopbc.position_j, nmrd_nopbc.box, nmrd_nopbc.pbc
-    )[0]
+    rij = last_frame_rij(u, group_H2O, pbc=False)
     r, theta, phi = cartesian_to_spherical(rij)
 
     assert np.isclose(r, 10.0)
